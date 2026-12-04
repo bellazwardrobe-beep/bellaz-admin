@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3B1D33">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bellaz Admin">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="config.js"></script>
+<title>Bellaz Admin</title>
+<style>
+  :root { color-scheme: light; --plum:#3B1D33; --accent:#5B2A4E; --plum-light:#F5E9F1; --ink:#222; --muted:#6b6b6b; --line:#d9d9d9; --ok:#1f7a4d; --bad:#b3261e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--ink); background:#f6f2f5; font-size:15px; }
+  header { background:var(--plum); color:#fff; padding:calc(12px + env(safe-area-inset-top, 0px)) 16px 12px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 1px 4px rgba(0,0,0,.2); }
+  header h1 { margin:0; font-size:17px; letter-spacing:.2px; }
+  header small { opacity:.85; font-size:12.5px; }
+  main { padding:10px 12px 92px; max-width:560px; margin:0 auto; }
+  label { display:block; font-weight:600; font-size:12.5px; color:#4a4a4a; margin:12px 0 4px; letter-spacing:.2px; }
+  .hint { font-weight:normal; color:var(--muted); font-size:12px; }
+  input, select, textarea { width:100%; padding:10px 12px; font-size:16px; border:1px solid var(--line); border-radius:8px; background:#fff; font-family:inherit; }
+  input:focus, select:focus, textarea:focus { outline:2px solid var(--accent); border-color:var(--accent); }
+  input[type="date"]{ display:block; width:100%; min-width:0; max-width:100%; min-height:44px; -webkit-appearance:none; appearance:none; text-align:left; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { padding:9px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; font-size:13.5px; cursor:pointer; user-select:none; }
+  .chip.on { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600; }
+  .seg { display:flex; flex-wrap:nowrap; gap:6px; }
+  .seg .chip { flex:1 1 0; min-width:0; text-align:center; padding:10px 2px; font-size:13px; white-space:nowrap; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .two > div { min-width:0; }
+  .item { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px; margin-top:8px; }
+  .item .row { display:flex; gap:8px; margin-top:6px; }
+  .item .row > div { flex:1; }
+  .item small { color:var(--muted); font-size:12px; }
+  .rm { display:block; margin-left:auto; margin-bottom:2px; color:var(--bad); font-size:13px; cursor:pointer; background:none; border:none; padding:2px 0; width:auto; }
+  .btn { width:100%; padding:13px; font-size:16px; font-weight:bold; border:none; border-radius:10px; cursor:pointer; }
+  .btn.primary { background:var(--plum); color:#fff; }
+  .btn.ghost { background:var(--plum-light); color:var(--accent); margin-top:8px; }
+  .btn:disabled { opacity:.5; }
+  .total { display:flex; justify-content:space-between; font-size:16px; font-weight:bold; margin:14px 0 4px; padding:11px 12px; background:var(--plum-light); border-radius:8px; color:var(--plum); }
+  .msg { padding:10px 12px; border-radius:10px; margin-top:10px; font-size:14px; }
+  .msg.err { background:#fde7e5; color:var(--bad); }
+  .msg.ok { background:#e3f4ea; color:var(--ok); text-align:center; }
+  .msg.ok b { font-size:20px; display:block; margin:4px 0; }
+  .center { text-align:center; padding-top:40px; }
+  .hidden { display:none !important; }
+  #savebar { position:fixed; bottom:0; left:0; right:0; background:#fff; padding:8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); box-shadow:0 -1px 6px rgba(0,0,0,.08); }
+  #savebar .inner { max-width:560px; margin:0 auto; }
+  .tabs { display:flex; background:#fff; border-bottom:1px solid var(--line); }
+  .tabs div { flex:1; text-align:center; padding:12px 2px; font-weight:bold; font-size:13px; color:var(--muted); cursor:pointer; }
+  .tabs div.on { color:var(--plum); border-bottom:3px solid var(--plum); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:11px 12px; margin-top:8px; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+  .card h3 { margin:0 0 3px; font-size:15px; color:#2a2328; }
+  .card p { margin:2px 0; font-size:13px; color:#555; }
+  .pick { position:relative; }
+  .sugg { position:absolute; left:0; right:0; top:100%; z-index:5; background:#fff; border:1px solid var(--line); border-radius:10px; max-height:220px; overflow:auto; box-shadow:0 6px 16px rgba(0,0,0,.12); }
+  .sugg div { padding:11px; border-bottom:1px solid #eee; font-size:14px; }
+  .hright { display:flex; align-items:center; gap:8px; }
+  .hbtn { border:none; border-radius:999px; background:#ffd166; color:#4a3500; font-size:13px; font-weight:800; padding:7px 12px; display:flex; align-items:center; gap:6px; cursor:pointer; width:auto; }
+  .hbtn.bad { background:#fde7e5; color:#b3261e; }
+  .hbtn.round { width:36px; height:36px; padding:0; justify-content:center; background:rgba(255,255,255,.16); color:#fff; }
+  .hbtn.hidden, .hbtn.round.hidden { display:none !important; }
+  #toast { position:fixed; left:12px; right:12px; bottom:84px; background:#222; color:#fff; padding:10px 12px; border-radius:8px; font-size:14px; text-align:center; z-index:30; }
+  .pill { font-weight:700; font-size:12px; border-radius:999px; padding:4px 10px; white-space:nowrap; }
+  .p-ok { background:#e3f4ea; color:#1f7a4d; }
+  .p-low { background:#fff1d6; color:#8a5a00; }
+  .p-out { background:#fde7e5; color:#b3261e; }
+  .qrow { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+
+<header>
+  <div><h1>Bellaz Admin <span style="font-size:11px;background:rgba(255,255,255,.18);padding:2px 7px;border-radius:999px;margin-left:4px">OWNER</span></h1><small id="who"></small></div>
+  <div class="hright">
+    <button id="upBtn" class="hbtn hidden" type="button"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span id="upTxt">Upload</span></button>
+    <button id="detBtn" class="hbtn round hidden" type="button" aria-label="Upload activity"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></button>
+  </div>
+</header>
+
+<div class="tabs hidden" id="tabs">
+  <div id="tabExp" class="on">Expenses</div>
+  <div id="tabPur">Purchases</div>
+  <div id="tabStk">Stock &amp; New SKU</div>
+  <div id="tabLog">Recent</div>
+</div>
+
+<!-- LOGIN -->
+<main id="loginView" class="center">
+  <img src="icon-192.png" alt="Bellaz Admin" style="width:84px;height:84px;border-radius:20px;display:block;margin:0 auto 12px;box-shadow:0 4px 12px rgba(59,29,51,.2)">
+  <h2 style="margin:0 0 6px">Bellaz Admin</h2>
+  <p style="color:var(--muted);margin-top:0">Enter Owner PIN for Office Expenses &amp; Stock Purchases.</p>
+  <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Owner PIN" style="text-align:center;font-size:22px;letter-spacing:6px">
+  <button id="loginBtn" class="btn primary" style="margin-top:14px">Continue</button>
+  <div id="loginErr" class="msg err hidden"></div>
+</main>
+
+<!-- EXPENSES / PETTY CASH -->
+<main id="expView" class="hidden">
+  <div id="expDone" class="msg ok hidden">
+    Expense saved on this phone ✔
+    <b id="expDoneTxt"></b>
+    <span>Tap Upload at the top right to send to Google Sheet.</span>
+    <button id="expNewBtn" class="btn ghost" style="background:#fff">Enter another expense</button>
+  </div>
+  <div id="expBody">
+    <label>Expense Category</label>
+    <div id="expCatChips" class="chips"></div>
+
+    <label for="expDesc">Description <span class="hint">(what was paid for)</span></label>
+    <input id="expDesc" type="text" autocomplete="off" placeholder="e.g. Office tea/snacks, Courier bags, Boost ad">
+
+    <div class="two">
+      <div><label for="expAmt">Amount, Rs</label>
+      <input id="expAmt" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+      <div><label for="expDate">Date</label>
+      <input id="expDate" type="date"></div>
+    </div>
+
+    <label>Paid via <span class="hint">(Cash = petty cash)</span></label>
+    <div id="expViaChips" class="chips seg"></div>
+
+    <label for="expNote">Remarks <span class="hint">(optional)</span></label>
+    <input id="expNote" type="text" autocomplete="off" placeholder="Bill no., vendor, or note">
+
+    <div id="expErr" class="msg err hidden"></div>
+  </div>
+</main>
+
+<!-- STOCK PURCHASES -->
+<main id="purView" class="hidden">
+  <div id="purDone" class="msg ok hidden">
+    Purchase saved on this phone ✔
+    <b id="purDoneTxt"></b>
+    <span>Stock count updates automatically once uploaded to Google Sheet.</span>
+    <button id="purNewBtn" class="btn ghost" style="background:#fff">Enter another purchase</button>
+  </div>
+  <div id="purBody">
+    <div class="two">
+      <div><label for="purSup">Supplier Name</label>
+      <input id="purSup" type="text" autocomplete="off" placeholder="e.g. Kathmandu Wholesalers"></div>
+      <div><label for="purBill">Bill / Invoice No. <span class="hint">(opt)</span></label>
+      <input id="purBill" type="text" autocomplete="off" placeholder="e.g. INV-104"></div>
+    </div>
+
+    <label>Purchased Items</label>
+    <div id="purItems"></div>
+    <button id="purAddItem" class="btn ghost" type="button">+ Add another item</button>
+
+    <label>Paid Via <span class="hint">(choose Unpaid if bought on credit)</span></label>
+    <div id="purViaChips" class="chips seg"></div>
+
+    <div class="two">
+      <div><label for="purDate">Purchase Date</label>
+      <input id="purDate" type="date"></div>
+      <div><label for="purNote">Remarks <span class="hint">(optional)</span></label>
+      <input id="purNote" type="text" autocomplete="off" placeholder="Optional"></div>
+    </div>
+
+    <div class="total"><span>Total Purchase</span><span id="purTotal">Rs 0</span></div>
+    <div id="purErr" class="msg err hidden"></div>
+  </div>
+</main>
+
+<!-- STOCK & NEW SKU -->
+<main id="stkView" class="hidden">
+  <div class="card" style="background:#F5E9F1;border-color:#e2c6da">
+    <h3 style="color:var(--plum)">+ Add New Item Code to Stock</h3>
+    <p>Create a new product here before recording purchases for it.</p>
+    <div class="two">
+      <div><label for="newCode">Item Code</label>
+      <input id="newCode" type="text" autocomplete="off" placeholder="e.g. DNM-BLU-30"></div>
+      <div><label for="newOpen">Opening Qty</label>
+      <input id="newOpen" type="number" inputmode="numeric" min="0" value="0"></div>
+    </div>
+    <label for="newName">Item Name</label>
+    <input id="newName" type="text" autocomplete="off" placeholder="e.g. DENIM BLUE SIZE 30">
+    <label for="newCost">Cost per Unit, Rs</label>
+    <input id="newCost" type="number" inputmode="decimal" min="0" placeholder="0">
+    <div id="newSkuErr" class="msg err hidden"></div>
+    <button id="addSkuBtn" class="btn primary" type="button" style="margin-top:12px">Add Item to Stock</button>
+  </div>
+
+  <label style="margin-top:16px">Current Stock Levels</label>
+  <input id="stkSearch" type="text" placeholder="Search item name or code…" autocomplete="off">
+  <div id="stkList"></div>
+</main>
+
+<!-- RECENT & UPLOAD QUEUE -->
+<main id="logView" class="hidden">
+  <label>Waiting to Upload</label>
+  <div id="qList"></div>
+  <button id="qUpload" class="btn primary" type="button" style="margin-top:10px">Upload All to Google Sheet</button>
+  <label style="display:flex;align-items:center;gap:8px;font-weight:normal;margin-top:12px"><input id="autoUp" type="checkbox" style="width:auto;padding:0"> Upload automatically after each save</label>
+
+  <label style="margin-top:20px">Recent Expenses (in Sheet)</label>
+  <div id="recExp"></div>
+
+  <label style="margin-top:20px">Recent Purchases (in Sheet)</label>
+  <div id="recPur"></div>
+
+  <div style="text-align:center;margin-top:24px"><a id="logout" style="color:var(--accent);text-decoration:underline;cursor:pointer;font-size:14px">Sign out</a></div>
+</main>
+
+<div id="savebar" class="hidden"><div class="inner"><button id="saveBtn" class="btn primary">Save Expense</button></div></div>
+<div id="toast" class="hidden"></div>
+
+<script>
+(function () {
+  function runner(ok, fail) {
+    return new Proxy({}, {
+      get: function (_, name) {
+        if (name === 'withSuccessHandler') return function (f) { return runner(f, fail); };
+        if (name === 'withFailureHandler') return function (f) { return runner(ok, f); };
+        return function () {
+          var args = Array.prototype.slice.call(arguments);
+          var url = window.BELLAZ_API;
+          if (!url) { if (fail) fail(new Error('App address not set (config.js)')); return; }
+          fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ fn: String(name), args: args })
+          })
+          .then(function (r) { return r.json(); })
+          .then(function (data) { if (ok) ok(data); })
+          .catch(function (e) { if (fail) fail(e); });
+        };
+      }
+    });
+  }
+  window.google = { script: { run: runner(null, null) } };
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+})();
+</script>
+<script>
+(function () {
+  var cfg = null, pin = '', curTab = 'exp', expCat = '', expVia = '', purVia = '', expReqId = '', purReqId = '', syncing = false, toastT = null;
+  var SHORT = { 'Bank Transfer': 'Bank', 'Website & Software': 'Software', 'Rent & Utilities': 'Rent/Util', 'Transport (other)': 'Transport', 'Photography & Content': 'Photo/Content', 'Other Expenses': 'Other' };
+
+  function $(id) { return document.getElementById(id); }
+  function show(el, on) { el.classList[on ? 'remove' : 'add']('hidden'); }
+  function uid() { return (window.crypto && window.crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2); }
+  function money(n) { return 'Rs ' + Number(n || 0).toLocaleString('en-IN'); }
+  function store(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function jget(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function todayLocal() { var d = new Date(), m = d.getMonth() + 1, dd = d.getDate(); return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd; }
+  function toast(t) { var el = $('toast'); el.textContent = t; show(el, true); clearTimeout(toastT); toastT = setTimeout(function () { show(el, false); }, 4000); }
+  function mk(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+
+  // ---- Offline Queue (separate keys from staff app) ----
+  function getQ() { return jget('bw_admin_q', []); }
+  function setQ(q) { jset('bw_admin_q', q); renderBar(); }
+  function enqueue(fn, data, label) {
+    var q = getQ(); q.push({ id: uid(), fn: fn, data: data, label: label, t: Date.now(), status: 'waiting', error: '' }); setQ(q);
+    if (load('bw_admin_auto') === '1') syncNow(false, true);
+  }
+  function renderBar() {
+    var q = getQ(), w = q.filter(function (x) { return x.status === 'waiting'; }).length, f = q.length - w, up = $('upBtn');
+    show(up, !!cfg && (q.length > 0 || syncing));
+    up.classList.toggle('bad', f > 0 && w === 0 && !syncing);
+    $('upTxt').textContent = syncing ? 'Uploading…' : w ? 'Upload ' + w : '⚠ ' + f + ' failed';
+    up.disabled = syncing;
+    show($('detBtn'), !!cfg);
+    if (curTab === 'log') renderQueue();
+  }
+  function syncNow(cont, quiet) {
+    if (syncing) return;
+    var todo = getQ().filter(function (x) { return x.status === 'waiting'; });
+    if (!todo.length) return;
+    syncing = true; renderBar();
+    var batch = todo.slice(0, 6);
+    google.script.run.withSuccessHandler(function (r) {
+      syncing = false;
+      if (!r.ok) { renderBar(); toast(r.error || 'Upload failed.'); return; }
+      var q = getQ(), okCount = 0, failCount = 0;
+      r.results.forEach(function (x) {
+        var it = q.filter(function (i) { return i.id === x.id; })[0];
+        if (!it) return;
+        if (x.r && x.r.ok) { okCount++; q = q.filter(function (i) { return i.id !== x.id; }); }
+        else { failCount++; it.status = 'failed'; it.error = (x.r && x.r.error) || 'Unknown error'; }
+      });
+      setQ(q);
+      if (q.some(function (x) { return x.status === 'waiting'; }) && okCount > 0) { syncNow(true, quiet); return; }
+      loadRecent();
+      if (failCount) toast(okCount + ' uploaded, ' + failCount + ' failed (tap clock icon to review)');
+      else toast('Uploaded to Google Sheet ✔');
+    }).withFailureHandler(function () {
+      syncing = false; renderBar(); toast('No connection. Saved safely on this phone.');
+    }).syncBatch(pin, batch.map(function (x) { return { id: x.id, fn: x.fn, data: x.data }; }));
+  }
+
+  function chips(boxId, values, def, onPick) {
+    var box = $(boxId); box.innerHTML = '';
+    values.forEach(function (v) {
+      var c = mk('div', SHORT[v] || v, 'chip'); c.dataset.v = v;
+      c.onclick = function () {
+        Array.prototype.forEach.call(box.children, function (x) { x.classList.remove('on'); });
+        c.classList.add('on'); onPick(v);
+      };
+      box.appendChild(c);
+      if (v === def) c.click();
+    });
+  }
+
+  function enterApp(p, name, config) {
+    pin = p; cfg = config; store('bw_admin_pin', p); jset('bw_admin_cfg', { name: name, config: config });
+    $('who').textContent = 'Owner: ' + name;
+    show($('tabs'), true); show($('loginView'), false);
+    resetExp(); resetPur(); tab('exp'); renderBar();
+  }
+
+  function doLogin(p, auto) {
+    var cached = auto ? jget('bw_admin_cfg', null) : null;
+    if (cached && cached.config) {
+      enterApp(p, cached.name, cached.config);
+      google.script.run.withSuccessHandler(function (r) {
+        if (!r.ok) { store('bw_admin_pin', null); store('bw_admin_cfg', null); location.reload(); return; }
+        cfg = r.config; jset('bw_admin_cfg', { name: r.name, config: r.config }); $('who').textContent = 'Owner: ' + r.name;
+      }).adminLogin(p);
+      return;
+    }
+    $('loginBtn').disabled = true;
+    google.script.run.withSuccessHandler(function (r) {
+      $('loginBtn').disabled = false;
+      if (!r.ok) {
+        if (auto) { store('bw_admin_pin', null); show($('loginView'), true); return; }
+        $('loginErr').textContent = r.error; show($('loginErr'), true); return;
+      }
+      enterApp(p, r.name, r.config);
+    }).withFailureHandler(function () {
+      $('loginBtn').disabled = false; show($('loginView'), true);
+      $('loginErr').textContent = 'No connection. Please check your internet.'; show($('loginErr'), true);
+    }).adminLogin(p);
+  }
+
+  // ---- Expenses ----
+  function resetExp() {
+    expCat = ''; expVia = ''; expReqId = uid();
+    $('expDesc').value = ''; $('expAmt').value = ''; $('expNote').value = ''; $('expDate').value = todayLocal();
+    chips('expCatChips', cfg.expCats || [], '', function (v) { expCat = v; });
+    chips('expViaChips', cfg.expVia || ['Cash', 'Fonepay', 'Bank Transfer'], 'Cash', function (v) { expVia = v; });
+    show($('expErr'), false); show($('expDone'), false); show($('expBody'), true);
+    if (curTab === 'exp') { $('saveBtn').textContent = 'Save Expense'; show($('savebar'), true); }
+  }
+  function saveExp() {
+    var desc = $('expDesc').value.trim(), amt = Number($('expAmt').value) || 0, dt = $('expDate').value;
+    if (!expCat) { $('expErr').textContent = 'Please choose an expense category.'; return show($('expErr'), true); }
+    if (!desc) { $('expErr').textContent = 'Please enter what the expense was for.'; return show($('expErr'), true); }
+    if (!(amt > 0)) { $('expErr').textContent = 'Please enter the amount.'; return show($('expErr'), true); }
+    if (!expVia) { $('expErr').textContent = 'Please choose how it was paid.'; return show($('expErr'), true); }
+    if (!dt) { $('expErr').textContent = 'Please choose the date.'; return show($('expErr'), true); }
+    show($('expErr'), false);
+    enqueue('saveExpense', { requestId: expReqId, date: dt, category: expCat, description: desc, amount: amt, paidVia: expVia, note: $('expNote').value },
+      'Expense · ' + expCat + ' · ' + money(amt));
+    $('expDoneTxt').textContent = expCat + ' · ' + desc + ' · ' + money(amt);
+    show($('expBody'), false); show($('savebar'), false); show($('expDone'), true);
+  }
+
+  // ---- Purchases ----
+  function addPurItem() {
+    var wrap = mk('div', null, 'item');
+    var rm = mk('button', 'Remove item', 'rm'); rm.type = 'button';
+    rm.onclick = function () { if ($('purItems').children.length > 1) wrap.remove(); recalcPur(); };
+    var pick = mk('div', null, 'pick');
+    var av = mk('small'); av.style.display = 'block';
+    var sel = document.createElement('input'); sel.type = 'text'; sel.placeholder = 'Type item name or code…'; sel.autocomplete = 'off';
+    var sug = mk('div', null, 'sugg hidden');
+    function showSug() {
+      var q = sel.value.trim().toLowerCase(); sug.innerHTML = '';
+      var m = cfg.items.filter(function (it) { return (it.code + ' ' + it.name).toLowerCase().indexOf(q) >= 0; }).slice(0, 8);
+      m.forEach(function (it) {
+        var lab = it.code + (it.name ? ' – ' + it.name : '');
+        var d = mk('div', lab + '  ·  current stock: ' + it.bal);
+        d.onclick = function () { sel.value = lab; wrap.dataset.code = it.code; av.textContent = 'Current stock: ' + it.bal; show(sug, false); };
+        sug.appendChild(d);
+      });
+      show(sug, m.length > 0);
+    }
+    sel.oninput = function () {
+      var t = sel.value.trim().toLowerCase();
+      var ex = cfg.items.filter(function (it) { return it.code.toLowerCase() === t; })[0];
+      wrap.dataset.code = ex ? ex.code : ''; av.textContent = ex ? 'Current stock: ' + ex.bal : ''; showSug();
+    };
+    sel.onfocus = showSug;
+    pick.appendChild(sel); pick.appendChild(av); pick.appendChild(sug);
+
+    var row = mk('div', null, 'row');
+    var d1 = mk('div'), d2 = mk('div');
+    d1.innerHTML = '<small>Qty Bought</small>'; d2.innerHTML = '<small>Total Cost (Rs)</small>';
+    var q = document.createElement('input'); q.type = 'number'; q.inputMode = 'numeric'; q.min = '1'; q.value = '1'; q.className = 'pqty';
+    var a = document.createElement('input'); a.type = 'number'; a.inputMode = 'decimal'; a.min = '0'; a.placeholder = '0'; a.className = 'pamt';
+    a.oninput = recalcPur; q.oninput = recalcPur;
+    d1.appendChild(q); d2.appendChild(a); row.appendChild(d1); row.appendChild(d2);
+    wrap.appendChild(rm); wrap.appendChild(pick); wrap.appendChild(row);
+    $('purItems').appendChild(wrap);
+  }
+  function recalcPur() {
+    var t = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.pamt'), function (el) { t += Number(el.value) || 0; });
+    $('purTotal').textContent = money(t);
+    return t;
+  }
+  function resetPur() {
+    purVia = ''; purReqId = uid();
+    $('purSup').value = ''; $('purBill').value = ''; $('purNote').value = ''; $('purDate').value = todayLocal();
+    $('purItems').innerHTML = ''; addPurItem(); recalcPur();
+    chips('purViaChips', cfg.purVia || ['Bank Transfer', 'Fonepay', 'Cash', 'Unpaid'], 'Bank Transfer', function (v) { purVia = v; });
+    show($('purErr'), false); show($('purDone'), false); show($('purBody'), true);
+    if (curTab === 'pur') { $('saveBtn').textContent = 'Save Purchase'; show($('savebar'), true); }
+  }
+  function savePur() {
+    var items = [];
+    Array.prototype.forEach.call($('purItems').children, function (w) {
+      items.push({ code: w.dataset.code || '', qty: w.querySelector('.pqty').value, amount: w.querySelector('.pamt').value });
+    });
+    for (var i = 0; i < items.length; i++) {
+      if (!items[i].code) { $('purErr').textContent = 'Item ' + (i + 1) + ': please choose an item from Stock.'; return show($('purErr'), true); }
+      if (!(Number(items[i].qty) > 0)) { $('purErr').textContent = 'Item ' + (i + 1) + ': enter a valid quantity.'; return show($('purErr'), true); }
+      if (items[i].amount === '' || Number(items[i].amount) < 0) { $('purErr').textContent = 'Item ' + (i + 1) + ': enter the total cost.'; return show($('purErr'), true); }
+    }
+    if (!purVia) { $('purErr').textContent = 'Please choose how it was paid (or Unpaid).'; return show($('purErr'), true); }
+    if (!$('purDate').value) { $('purErr').textContent = 'Please choose the purchase date.'; return show($('purErr'), true); }
+    show($('purErr'), false);
+    var tot = recalcPur(), sup = $('purSup').value.trim();
+    enqueue('savePurchase', { requestId: purReqId, date: $('purDate').value, billNo: $('purBill').value, supplier: sup, items: items, paidVia: purVia, note: $('purNote').value },
+      'Purchase · ' + (sup || 'Stock') + ' · ' + money(tot));
+    $('purDoneTxt').textContent = items.length + (items.length > 1 ? ' items · ' : ' item · ') + money(tot);
+    show($('purBody'), false); show($('savebar'), false); show($('purDone'), true);
+  }
+
+  // ---- Stock & Add New SKU ----
+  function drawStock() {
+    var q = $('stkSearch').value.trim().toLowerCase(), box = $('stkList'); box.innerHTML = '';
+    cfg.items.filter(function (it) { return (it.code + ' ' + it.name).toLowerCase().indexOf(q) >= 0; }).forEach(function (it) {
+      var c = mk('div', null, 'card'); c.style.cssText = 'display:flex;justify-content:space-between;align-items:center';
+      var left = mk('div'); left.appendChild(mk('h3', it.name || it.code)); left.appendChild(mk('p', it.code));
+      var badge = mk('span', it.bal <= 0 ? 'Out of stock' : it.bal + ' in stock', 'pill ' + (it.bal <= 0 ? 'p-out' : it.bal <= 2 ? 'p-low' : 'p-ok'));
+      c.appendChild(left); c.appendChild(badge); box.appendChild(c);
+    });
+  }
+  $('addSkuBtn').onclick = function () {
+    var code = $('newCode').value.trim(), name = $('newName').value.trim(), openQty = $('newOpen').value, cost = $('newCost').value;
+    if (!code || !name) { $('newSkuErr').textContent = 'Please enter both Item Code and Item Name.'; return show($('newSkuErr'), true); }
+    show($('newSkuErr'), false); $('addSkuBtn').disabled = true; $('addSkuBtn').textContent = 'Adding…';
+    google.script.run.withSuccessHandler(function (r) {
+      $('addSkuBtn').disabled = false; $('addSkuBtn').textContent = 'Add Item to Stock';
+      if (!r.ok) { $('newSkuErr').textContent = r.error; return show($('newSkuErr'), true); }
+      cfg.items = r.items; jset('bw_admin_cfg', { name: $('who').textContent.replace('Owner: ', ''), config: cfg });
+      $('newCode').value = ''; $('newName').value = ''; $('newOpen').value = '0'; $('newCost').value = '';
+      drawStock(); toast('Added ' + r.item.code + ' to Stock ✔');
+    }).withFailureHandler(function () {
+      $('addSkuBtn').disabled = false; $('addSkuBtn').textContent = 'Add Item to Stock';
+      $('newSkuErr').textContent = 'No connection. Try again.'; show($('newSkuErr'), true);
+    }).addStockItem(pin, { code: code, name: name, openingQty: openQty, cost: cost });
+  };
+
+  // ---- Recent & Queue ----
+  function renderQueue() {
+    var box = $('qList'), q = getQ(); box.innerHTML = '';
+    if (!q.length) box.innerHTML = '<p class="hint">Nothing waiting. Everything is uploaded.</p>';
+    q.forEach(function (x) {
+      var c = mk('div', null, 'card'); c.appendChild(mk('h3', x.label));
+      var st = mk('p', x.status === 'failed' ? 'Failed: ' + x.error : 'Waiting to upload'); st.style.color = x.status === 'failed' ? '#b3261e' : '#8a6d00';
+      c.appendChild(st);
+      var row = mk('div', null, 'qrow');
+      if (x.status === 'failed') {
+        var rt = mk('div', 'Retry', 'chip'); rt.onclick = function () { var q2 = getQ(); q2.forEach(function (i) { if (i.id === x.id) { i.status = 'waiting'; i.error = ''; } }); setQ(q2); };
+        row.appendChild(rt);
+      }
+      var dl = mk('div', 'Delete', 'chip'); dl.style.color = '#b3261e';
+      dl.onclick = function () { if (confirm('Delete this entry from phone?')) setQ(getQ().filter(function (i) { return i.id !== x.id; })); };
+      row.appendChild(dl); c.appendChild(row); box.appendChild(c);
+    });
+  }
+  function loadRecent() {
+    google.script.run.withSuccessHandler(function (r) {
+      if (!r.ok) return;
+      cfg.items = r.items;
+      var eb = $('recExp'); eb.innerHTML = '';
+      if (!r.expenses.length) eb.innerHTML = '<p class="hint">No expenses recorded yet.</p>';
+      r.expenses.forEach(function (x) {
+        var c = mk('div', null, 'card'); c.appendChild(mk('h3', x.cat + ' · ' + money(x.amt)));
+        c.appendChild(mk('p', x.desc + ' · ' + x.via + ' · ' + x.date + ' (' + x.by + ')')); eb.appendChild(c);
+      });
+      var pb = $('recPur'); pb.innerHTML = '';
+      if (!r.purchases.length) pb.innerHTML = '<p class="hint">No purchases recorded yet.</p>';
+      r.purchases.forEach(function (x) {
+        var c = mk('div', null, 'card'); c.appendChild(mk('h3', x.qty + ' × ' + x.code + (x.name ? ' (' + x.name + ')' : '') + ' · ' + money(x.amt)));
+        c.appendChild(mk('p', (x.sup || 'No supplier') + (x.bill ? ' · Bill ' + x.bill : '') + ' · ' + x.via + ' · ' + x.date)); pb.appendChild(c);
+      });
+    }).getAdminRecent(pin);
+  }
+
+  // ---- Navigation ----
+  var VIEWS = { exp: ['tabExp', 'expView'], pur: ['tabPur', 'purView'], stk: ['tabStk', 'stkView'], log: ['tabLog', 'logView'] };
+  function tab(w) {
+    curTab = w;
+    Object.keys(VIEWS).forEach(function (k) { $(VIEWS[k][0]).classList.toggle('on', k === w); show($(VIEWS[k][1]), k === w); });
+    if (w === 'exp') { $('saveBtn').textContent = 'Save Expense'; show($('savebar'), !$('expBody').classList.contains('hidden')); }
+    else if (w === 'pur') { $('saveBtn').textContent = 'Save Purchase'; show($('savebar'), !$('purBody').classList.contains('hidden')); }
+    else { show($('savebar'), false); }
+    if (w === 'stk') drawStock();
+    if (w === 'log') { $('autoUp').checked = load('bw_admin_auto') === '1'; renderQueue(); loadRecent(); }
+  }
+
+  $('tabExp').onclick = function () { tab('exp'); };
+  $('tabPur').onclick = function () { tab('pur'); };
+  $('tabStk').onclick = function () { tab('stk'); };
+  $('tabLog').onclick = function () { tab('log'); };
+  $('saveBtn').onclick = function () { if (curTab === 'exp') saveExp(); else if (curTab === 'pur') savePur(); };
+  $('expNewBtn').onclick = resetExp;
+  $('purNewBtn').onclick = resetPur;
+  $('purAddItem').onclick = addPurItem;
+  $('stkSearch').oninput = drawStock;
+  $('upBtn').onclick = function () { if (getQ().some(function (x) { return x.status === 'waiting'; })) syncNow(); else tab('log'); };
+  $('detBtn').onclick = function () { tab('log'); };
+  $('qUpload').onclick = function () { syncNow(); };
+  $('autoUp').onchange = function () { store('bw_admin_auto', this.checked ? '1' : '0'); };
+  $('loginBtn').onclick = function () { var p = $('pin').value.trim(); if (p) { show($('loginErr'), false); doLogin(p, false); } };
+  $('pin').onkeydown = function (e) { if (e.key === 'Enter') $('loginBtn').click(); };
+  $('logout').onclick = function () {
+    if (getQ().length) { alert('Please upload pending entries before signing out.'); return; }
+    store('bw_admin_pin', null); store('bw_admin_cfg', null); location.reload();
+  };
+  document.addEventListener('click', function (e) {
+    Array.prototype.forEach.call(document.querySelectorAll('.sugg'), function (s) { if (!s.parentNode.contains(e.target)) s.classList.add('hidden'); });
+  });
+
+  var saved = load('bw_admin_pin');
+  if (saved) { show($('loginView'), false); doLogin(saved, true); }
+})();
+</script>
+</body>
+</html>
