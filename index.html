@@ -11,68 +11,113 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Bellaz Admin</title>
 <style>
-  :root{--bg:#f6f2f5;--card:#ffffff;--ink:#1f1620;--muted:#6e5d6b;--line:#e7dde4;--brand:#3B1D33;--brand2:#5b2d4f;--accent:#a4588a;--ok:#1b7a46;--warn:#b96a00;--bad:#b42318;--soft:#f3eaf0;--r:14px}
+  :root{
+    --bg:#f5f0f4;
+    --card:#ffffff;
+    --ink:#1e141d;
+    --muted:#6c5968;
+    --line:#e6dce3;
+    --brand:#3B1D33;
+    --brand2:#612d54;
+    --accent:#9e4f84;
+    --ok:#167947;
+    --warn:#b56500;
+    --bad:#b42318;
+    --soft:#f6eef4;
+    --soft2:#fbf7fa;
+    --r:16px;
+    --shadow:0 6px 22px rgba(47,19,40,.06);
+  }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-  button,input,select{font:inherit;color:inherit}
+  html,body{margin:0;padding:0;background:radial-gradient(circle at top,#fbf7fa 0%,var(--bg) 55%);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+  button,input,select{font:inherit;color:inherit;max-width:100%}
   .hide{display:none!important}
-  header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 10px rgba(59,29,51,.18)}
-  header .t{font-weight:700;font-size:17px;letter-spacing:.2px}
-  header .sub{font-size:12px;opacity:.85}
-  .pill{font-size:11px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.16);font-weight:600}
-  .pill.off{background:#b96a00}
-  main{max-width:560px;margin:0 auto;padding:12px 12px 92px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(31,22,32,.04)}
-  h2{margin:0 0 10px;font-size:15px;color:var(--brand);display:flex;align-items:center;justify-content:space-between}
-  label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+
+  header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,var(--brand) 0%,var(--brand2) 100%);color:#fff;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 18px rgba(59,29,51,.22)}
+  header .t{font-weight:800;font-size:17px;letter-spacing:.15px}
+  header .sub{font-size:12px;color:rgba(255,255,255,.82);margin-top:1px}
+  .pill{font-size:11px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.14);font-weight:700;letter-spacing:.2px}
+  .pill.off{background:#c26d00;border-color:transparent}
+
+  main{max-width:620px;margin:0 auto;padding:14px 14px 96px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+  h2{margin:0 0 12px;font-size:15px;font-weight:800;color:var(--brand);display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+  label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 5px;letter-spacing:.15px}
   label:first-child{margin-top:0}
-  input,select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:11px;background:#fff;font-size:15px}
-  input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(164,88,138,.15)}
-  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .row3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
-  .btn{width:100%;padding:13px 16px;border:0;border-radius:12px;background:var(--brand);color:#fff;font-weight:700;font-size:15px;cursor:pointer;margin-top:12px}
+  input,select{width:100%;min-width:0;height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:15px;transition:border-color .15s ease,box-shadow .15s ease}
+  input[type="date"],input[type="month"]{display:flex;align-items:center}
+  input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(158,79,132,.14)}
+
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,.9fr) minmax(0,1.1fr);gap:10px}
+  @media (max-width:639px){
+    .row2,.row3{grid-template-columns:1fr;gap:8px}
+    .row2 > div > label,.row3 > div > label{margin-top:4px}
+  }
+
+  .btn{width:100%;min-height:46px;padding:12px 16px;border:0;border-radius:13px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-weight:700;font-size:15px;cursor:pointer;margin-top:14px;box-shadow:0 4px 12px rgba(59,29,51,.18);transition:transform .08s ease,opacity .15s ease}
+  .btn:active{transform:scale(.99)}
   .btn:disabled{opacity:.5;cursor:not-allowed}
-  .btn.sec{background:var(--soft);color:var(--brand)}
-  .btn.sm{padding:8px 12px;font-size:13px;margin-top:6px;width:auto}
-  .btn.ok{background:var(--ok)}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-  .chip{padding:8px 11px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:13px;font-weight:600;cursor:pointer}
-  .chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
-  .item-box{border:1px solid var(--line);border-radius:11px;padding:10px;margin-top:8px;background:#fcf9fb}
-  .item-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--brand);margin-bottom:4px}
-  .del{background:none;border:0;color:var(--bad);font-size:12px;font-weight:700;cursor:pointer;padding:2px 6px}
-  .total-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--soft);border-radius:11px;margin-top:10px;font-weight:700;color:var(--brand)}
-  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-  .stat{background:var(--soft);border-radius:11px;padding:10px 12px}
-  .stat .k{font-size:11px;color:var(--muted);font-weight:600}
-  .stat .v{font-size:17px;font-weight:800;color:var(--brand);margin-top:2px}
-  .stat.hi{background:var(--brand);color:#fff}
-  .stat.hi .k{color:rgba(255,255,255,.8)}
+  .btn.sec{background:var(--soft);color:var(--brand);box-shadow:none;border:1px solid var(--line)}
+  .btn.sm{min-height:34px;padding:6px 12px;font-size:12px;margin-top:0;width:auto;border-radius:10px}
+  .btn.ok{background:linear-gradient(135deg,#167947,#1f9258);box-shadow:none}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .chip{min-height:38px;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--soft2);font-size:13px;font-weight:700;cursor:pointer;transition:all .14s ease}
+  .chip.on{background:var(--brand);color:#fff;border-color:var(--brand);box-shadow:0 3px 10px rgba(59,29,51,.18)}
+
+  .item-box{border:1px solid var(--line);border-radius:13px;padding:12px;margin-top:10px;background:var(--soft2)}
+  .item-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:var(--brand);margin-bottom:8px}
+  .del{background:#fdecea;border:0;color:var(--bad);font-size:12px;font-weight:700;cursor:pointer;padding:4px 9px;border-radius:8px}
+
+  .total-bar{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--soft);border:1px solid var(--line);border-radius:13px;margin-top:12px;font-weight:800;color:var(--brand)}
+
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{background:var(--soft2);border:1px solid var(--line);border-radius:13px;padding:12px}
+  .stat .k{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+  .stat .v{font-size:18px;font-weight:800;color:var(--brand);margin-top:4px}
+  .stat.hi{background:linear-gradient(135deg,var(--brand),var(--brand2));border-color:transparent;color:#fff}
+  .stat.hi .k{color:rgba(255,255,255,.78)}
   .stat.hi .v{color:#fff}
-  .msg{padding:11px 13px;border-radius:11px;margin-bottom:12px;font-size:14px;font-weight:600}
+
+  .group-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  @media (max-width:479px){.group-grid{grid-template-columns:1fr}}
+  .grp-card{text-align:left;background:var(--soft2);border:1.5px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;transition:border-color .15s ease,transform .08s ease}
+  .grp-card:hover,.grp-card:active{border-color:var(--accent);transform:translateY(-1px)}
+  .grp-top{display:flex;align-items:center;gap:10px}
+  .grp-badge{width:34px;height:34px;border-radius:10px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0}
+  .grp-name{font-weight:800;font-size:14px;color:var(--ink)}
+  .grp-meta{font-size:12px;color:var(--muted);margin-top:8px;display:flex;justify-content:space-between;gap:6px}
+  .grp-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+
+  .msg{padding:12px 14px;border-radius:12px;margin-bottom:12px;font-size:14px;font-weight:700}
   .msg.ok{background:#e7f6ee;color:var(--ok);border:1px solid #bfe6cf}
   .msg.bad{background:#fdecea;color:var(--bad);border:1px solid #f6c2bd}
   .msg.warn{background:#fff4e5;color:var(--warn);border:1px solid #f7d9a8}
-  nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);height:64px}
-  nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:10px;font-weight:700;cursor:pointer;position:relative;padding:0 2px}
+
+  nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);height:66px;box-shadow:0 -4px 18px rgba(31,22,32,.05)}
+  nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:10px;font-weight:700;cursor:pointer;position:relative;padding:0 2px}
   nav button.on{color:var(--brand)}
-  nav button .ico{font-size:17px;line-height:1}
+  nav button .ico{font-size:18px;line-height:1}
   .badge{position:absolute;top:6px;right:12%;background:var(--bad);color:#fff;font-size:10px;padding:1px 5px;border-radius:999px}
-  .entry{border-bottom:1px solid var(--line);padding:9px 0;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+
+  .entry{border-bottom:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
   .entry:last-child{border-bottom:0}
   .entry .main{font-weight:700;font-size:14px}
-  .entry .meta{font-size:12px;color:var(--muted)}
-  .entry .amt{font-weight:700;color:var(--brand);white-space:nowrap}
-  .login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:20px;max-width:400px;margin:0 auto}
-  .logo{text-align:center;margin-bottom:18px}
-  .logo img{width:68px;height:68px;border-radius:16px;box-shadow:0 4px 14px rgba(59,29,51,.25)}
-  .logo h1{margin:10px 0 2px;font-size:22px;color:var(--brand)}
+  .entry .meta{font-size:12px;color:var(--muted);margin-top:2px}
+  .entry .amt{font-weight:800;color:var(--brand);white-space:nowrap}
+
+  .login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:22px;max-width:420px;margin:0 auto}
+  .logo{text-align:center;margin-bottom:20px}
+  .logo img{width:74px;height:74px;border-radius:18px;box-shadow:0 8px 20px rgba(59,29,51,.22)}
+  .logo h1{margin:12px 0 3px;font-size:23px;font-weight:800;color:var(--brand)}
   .logo p{margin:0;color:var(--muted);font-size:13px}
-  .pin{font-size:24px;letter-spacing:8px;text-align:center;font-weight:700}
-  .hint{font-size:12px;color:var(--muted);margin-top:4px}
-  .stk-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .pin{font-size:24px;letter-spacing:8px;text-align:center;font-weight:800}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+  .stk-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
   .stk-row:last-child{border-bottom:0}
-  .stk-qty{font-weight:700;padding:2px 8px;border-radius:8px;background:var(--soft);color:var(--brand)}
+  .stk-qty{font-weight:800;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--brand);white-space:nowrap;font-size:12px}
   .stk-qty.low{background:#fdecea;color:var(--bad)}
 </style>
 </head>
@@ -101,7 +146,7 @@
     </div>
     <div style="display:flex;gap:6px;align-items:center">
       <span id="netPill" class="pill">Online</span>
-      <button id="outBtn" class="pill" style="border:0;cursor:pointer">Lock</button>
+      <button id="outBtn" class="pill" style="cursor:pointer">Lock</button>
     </div>
   </header>
 
@@ -111,10 +156,10 @@
     <!-- TAB 1: PICK & DROP SETTLEMENT + BANK CHARGES -->
     <section id="tabPnd">
       <div class="card">
-        <h2>Pick &amp; Drop Balance <button id="refPndBtn" class="btn sec sm" style="margin:0">Refresh</button></h2>
+        <h2>Pick &amp; Drop Balance <button id="refPndBtn" class="btn sec sm" type="button">Refresh</button></h2>
         <div class="stat-grid">
           <div class="stat hi">
-            <div class="k">PENDING WITH PICK &amp; DROP</div>
+            <div class="k">Pending with Pick &amp; Drop</div>
             <div class="v" id="pndPending">Rs 0</div>
           </div>
           <div class="stat">
@@ -155,8 +200,8 @@
             <label for="bcMonth">Select Month</label>
             <input id="bcMonth" type="month">
           </div>
-          <div class="stat hi" style="margin:0">
-            <div class="k">TOTAL BANK CHARGES</div>
+          <div class="stat hi">
+            <div class="k">Total Bank Charges</div>
             <div class="v" id="bcMonthTotal">Rs 0</div>
           </div>
         </div>
@@ -179,6 +224,10 @@
         </div>
         <label for="expCat">Category</label>
         <select id="expCat"></select>
+        <div id="expOtherBox" class="hide">
+          <label for="expOther">Specify Reason for Other Expense</label>
+          <input id="expOther" placeholder="e.g. Repair, custom box, staff lunch">
+        </div>
         <label for="expDesc">Description</label>
         <input id="expDesc" placeholder="e.g. Courier polybags, Bank transfer fee">
         <label>Paid Via</label>
@@ -210,7 +259,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: STOCK & NEW SKU -->
+    <!-- TAB 4: STOCK & STOCK GROUPS -->
     <section id="tabStk" class="hide">
       <div class="card">
         <h2>Add New Product SKU to Stock</h2>
@@ -222,12 +271,27 @@
           <div><label for="skuName">Item Name</label><input id="skuName" placeholder="e.g. THERMAL NAVY LARGE"></div>
           <div><label for="skuCost">Cost per Unit (Rs)</label><input id="skuCost" type="number" inputmode="decimal" min="0" placeholder="e.g. 800"></div>
         </div>
+        <div class="row2">
+          <div>
+            <label for="skuGroupSelect">Stock Group</label>
+            <select id="skuGroupSelect"></select>
+          </div>
+          <div>
+            <label for="skuGroupNew">Or New Group Name</label>
+            <input id="skuGroupNew" placeholder="e.g. THERMALS, KURTIS">
+          </div>
+        </div>
         <button id="addSkuBtn" class="btn">Create Item in Stock</button>
       </div>
 
       <div class="card">
-        <h2>Live Stock Balance <button id="refStkBtn" class="btn sec sm" style="margin:0">Refresh</button></h2>
-        <input id="stkSearch" placeholder="Filter by code or item name..." style="margin-bottom:8px">
+        <h2>Stock Groups &amp; Items <button id="refStkBtn" class="btn sec sm" type="button">Refresh</button></h2>
+        <input id="stkSearch" placeholder="Search by code, name, or group..." style="margin-bottom:10px">
+        <div id="stkGroupBar" class="grp-bar hide">
+          <button id="stkBackBtn" class="btn sec sm" type="button">← Groups</button>
+          <span id="stkActiveTitle" style="font-weight:800;font-size:13px;color:var(--brand)"></span>
+        </div>
+        <div id="stkGroupGrid" class="group-grid"></div>
         <div id="stkList"></div>
       </div>
     </section>
@@ -235,11 +299,11 @@
     <!-- TAB 5: RECENT & OFFLINE QUEUE -->
     <section id="tabRec" class="hide">
       <div id="qCard" class="card hide">
-        <h2>Waiting to Upload <button id="syncBtn" class="btn ok sm" style="margin:0">Upload All</button></h2>
+        <h2>Waiting to Upload <button id="syncBtn" class="btn ok sm" type="button">Upload All</button></h2>
         <div id="qList"></div>
       </div>
       <div class="card">
-        <h2>Recent Expenses <button id="refRecBtn" class="btn sec sm" style="margin:0">Refresh</button></h2>
+        <h2>Recent Expenses <button id="refRecBtn" class="btn sec sm" type="button">Refresh</button></h2>
         <div id="recExpList"></div>
       </div>
       <div class="card">
@@ -250,11 +314,11 @@
   </main>
 
   <nav>
-    <button data-tab="Pnd" class="on"><span class="ico">🏦</span>P&amp;D / Bank</button>
-    <button data-tab="Exp"><span class="ico">💸</span>Expense</button>
-    <button data-tab="Pur"><span class="ico">📦</span>Purchase</button>
-    <button data-tab="Stk"><span class="ico">🏷️</span>Stock</button>
-    <button data-tab="Rec"><span class="ico">🧾</span>Recent<span id="qBadge" class="badge hide">0</span></button>
+    <button data-tab="Pnd" class="on" type="button"><span class="ico">🏦</span>P&amp;D / Bank</button>
+    <button data-tab="Exp" type="button"><span class="ico">💸</span>Expense</button>
+    <button data-tab="Pur" type="button"><span class="ico">📦</span>Purchase</button>
+    <button data-tab="Stk" type="button"><span class="ico">🏷️</span>Stock</button>
+    <button data-tab="Rec" type="button"><span class="ico">🧾</span>Recent<span id="qBadge" class="badge hide">0</span></button>
   </nav>
 </div>
 
@@ -269,7 +333,8 @@
     bc: JSON.parse(localStorage.getItem('bw_admin_bc') || 'null'),
     expVia: 'Cash',
     purVia: 'Bank Transfer',
-    pndVia: 'Bank Transfer'
+    pndVia: 'Bank Transfer',
+    activeGroup: ''
   };
   var $ = function(id){ return document.getElementById(id); };
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
@@ -341,6 +406,41 @@
   }
   $('bcMonth').onchange = renderBankCharges;
 
+  function syncOtherExpBox(){
+    var v = ($('expCat').value || '').toLowerCase();
+    var show = v === 'other' || v === 'others' || v.indexOf('other') === 0;
+    $('expOtherBox').classList.toggle('hide', !show);
+  }
+  $('expCat').onchange = syncOtherExpBox;
+
+  function getGroupMap(){
+    var items = (S.cfg && S.cfg.items) || [];
+    var groups = (S.cfg && S.cfg.stockGroups) || {};
+    var map = {};
+    items.forEach(function(it){
+      var g = String(it.group || groups[it.code] || 'General').trim() || 'General';
+      if (!map[g]) map[g] = [];
+      map[g].push({ code: it.code, name: it.name, bal: Number(it.bal) || 0, group: g });
+    });
+    Object.keys(groups).forEach(function(code){
+      var g = String(groups[code] || '').trim();
+      if (g && !map[g]) map[g] = [];
+    });
+    return map;
+  }
+
+  function populateGroupSelect(){
+    var map = getGroupMap();
+    var names = Object.keys(map).sort();
+    var cur = $('skuGroupSelect').value;
+    $('skuGroupSelect').innerHTML = '<option value="General">General</option>' + names.filter(function(n){ return n !== 'General'; }).map(function(n){
+      return '<option value="'+esc(n)+'">'+esc(n)+'</option>';
+    }).join('');
+    if (cur && Array.from($('skuGroupSelect').options).some(function(o){ return o.value === cur; })) {
+      $('skuGroupSelect').value = cur;
+    }
+  }
+
   function applyConfig(cfg){
     S.cfg = cfg;
     localStorage.setItem('bw_admin_cfg', JSON.stringify(cfg));
@@ -352,6 +452,7 @@
 
     var cats = cfg.expCats || [];
     $('expCat').innerHTML = cats.map(function(c){ return '<option value="'+esc(c)+'">'+esc(c)+'</option>'; }).join('');
+    syncOtherExpBox();
 
     var pndVia = cfg.pndVia || ['Bank Transfer', 'Fonepay'];
     if (pndVia.indexOf(S.pndVia) < 0) S.pndVia = pndVia[0] || 'Bank Transfer';
@@ -365,6 +466,7 @@
     if (purVia.indexOf(S.purVia) < 0) S.purVia = purVia[0] || 'Bank Transfer';
     renderChips('purViaChips', purVia, S.purVia, function(v){ S.purVia = v; });
 
+    populateGroupSelect();
     renderStock();
     if (!$('purItems').children.length) addPurRow();
   }
@@ -383,9 +485,9 @@
     box.innerHTML =
       '<div class="item-head"><span>Item #'+idx+'</span><button type="button" class="del">Remove</button></div>' +
       '<div class="row3">' +
-        '<select class="p-code">'+itemOpts()+'</select>' +
-        '<input class="p-qty" type="number" inputmode="numeric" min="1" placeholder="Qty">' +
-        '<input class="p-amt" type="number" inputmode="decimal" min="0" step="any" placeholder="Total Rs">' +
+        '<div><label>Item</label><select class="p-code">'+itemOpts()+'</select></div>' +
+        '<div><label>Qty</label><input class="p-qty" type="number" inputmode="numeric" min="1" placeholder="1"></div>' +
+        '<div><label>Total (Rs)</label><input class="p-amt" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>' +
       '</div>';
     box.querySelector('.del').onclick = function(){
       if ($('purItems').children.length > 1) { box.remove(); renumberPur(); calcPurTotal(); }
@@ -405,15 +507,61 @@
   }
   $('addPurItemBtn').onclick = addPurRow;
 
+  function renderItemRows(list){
+    $('stkList').innerHTML = list.length ? list.map(function(i){
+      return '<div class="stk-row"><div><strong>'+esc(i.code)+'</strong><div class="meta">'+esc(i.name)+' · '+esc(i.group)+'</div></div><span class="stk-qty'+(i.bal<=1?' low':'')+'">'+i.bal+' left</span></div>';
+    }).join('') : '<div class="hint">No items in this view.</div>';
+  }
+
   function renderStock(){
     var q = ($('stkSearch').value || '').trim().toLowerCase();
-    var items = ((S.cfg && S.cfg.items) || []).filter(function(i){
-      return !q || i.code.toLowerCase().indexOf(q) >= 0 || i.name.toLowerCase().indexOf(q) >= 0;
+    var map = getGroupMap();
+    var groupNames = Object.keys(map).sort();
+
+    if (q) {
+      $('stkGroupBar').classList.add('hide');
+      $('stkGroupGrid').classList.add('hide');
+      $('stkGroupGrid').innerHTML = '';
+      var filtered = [];
+      groupNames.forEach(function(g){
+        (map[g] || []).forEach(function(it){
+          if (it.code.toLowerCase().indexOf(q) >= 0 || it.name.toLowerCase().indexOf(q) >= 0 || g.toLowerCase().indexOf(q) >= 0) {
+            filtered.push(it);
+          }
+        });
+      });
+      renderItemRows(filtered);
+      return;
+    }
+
+    if (S.activeGroup && map[S.activeGroup]) {
+      $('stkGroupBar').classList.remove('hide');
+      $('stkActiveTitle').textContent = S.activeGroup;
+      $('stkGroupGrid').classList.add('hide');
+      $('stkGroupGrid').innerHTML = '';
+      renderItemRows(map[S.activeGroup]);
+      return;
+    }
+
+    S.activeGroup = '';
+    $('stkGroupBar').classList.add('hide');
+    $('stkGroupGrid').classList.remove('hide');
+    $('stkList').innerHTML = '';
+    $('stkGroupGrid').innerHTML = groupNames.length ? groupNames.map(function(g){
+      var arr = map[g] || [];
+      var pcs = arr.reduce(function(acc, it){ return acc + (Number(it.bal) || 0); }, 0);
+      var low = arr.filter(function(it){ return (Number(it.bal) || 0) <= 1; }).length;
+      return '<button type="button" class="grp-card" data-grp="'+esc(g)+'">' +
+        '<div class="grp-top"><span class="grp-badge">'+esc(g.charAt(0).toUpperCase())+'</span><span class="grp-name">'+esc(g)+'</span></div>' +
+        '<div class="grp-meta"><span>'+arr.length+' SKU(s) · '+pcs+' pcs</span><span>'+(low ? (low+' low') : 'OK')+'</span></div>' +
+      '</button>';
+    }).join('') : '<div class="hint">No stock groups found.</div>';
+
+    $('stkGroupGrid').querySelectorAll('.grp-card').forEach(function(btn){
+      btn.onclick = function(){ S.activeGroup = btn.getAttribute('data-grp'); renderStock(); };
     });
-    $('stkList').innerHTML = items.length ? items.map(function(i){
-      return '<div class="stk-row"><div><strong>'+esc(i.code)+'</strong><div class="meta">'+esc(i.name)+'</div></div><span class="stk-qty'+(i.bal<=1?' low':'')+'">'+i.bal+' left</span></div>';
-    }).join('') : '<div class="hint">No matching items.</div>';
   }
+  $('stkBackBtn').onclick = function(){ S.activeGroup = ''; renderStock(); };
   $('stkSearch').oninput = renderStock;
 
   function renderBadge(){
@@ -478,10 +626,10 @@
       ['Pnd','Exp','Pur','Stk','Rec'].forEach(function(k){ $('tab'+k).classList.toggle('hide', k !== t); });
       flash('', '');
       if (t === 'Rec' || t === 'Pnd') loadRecent();
+      if (t === 'Stk') renderStock();
     };
   });
 
-  // SAVE P&D PAYMENT + OPTIONAL BANK CHARGE
   $('savePndBtn').onclick = function(){
     var payload = {
       requestId: uid(),
@@ -515,28 +663,30 @@
     }).finally(function(){ $('savePndBtn').disabled = false; });
   };
 
-  // SAVE EXPENSE
   $('saveExpBtn').onclick = function(){
+    var otherReason = $('expOther').value.trim();
+    var baseDesc = $('expDesc').value.trim();
+    var desc = (!baseDesc && otherReason) ? otherReason : (otherReason ? (otherReason + ' — ' + baseDesc) : baseDesc);
     var payload = {
       requestId: uid(),
       date: $('expDate').value,
       category: $('expCat').value,
-      description: $('expDesc').value.trim(),
+      description: desc,
       amount: Number($('expAmt').value),
       paidVia: S.expVia,
       note: $('expNote').value.trim()
     };
-    if (!payload.description || !(payload.amount > 0)) return flash('bad', 'Enter description and valid amount.');
+    if (!payload.description || !(payload.amount > 0)) return flash('bad', 'Enter description/reason and valid amount.');
     $('saveExpBtn').disabled = true;
     api('saveExpense', [S.pin, payload]).then(function(res){
       if (!res.ok) throw new Error(res.error || 'Could not save expense');
-      $('expDesc').value = ''; $('expAmt').value = ''; $('expNote').value = '';
+      $('expDesc').value = ''; $('expOther').value = ''; $('expAmt').value = ''; $('expNote').value = '';
       if (res.bankCharges) { S.bc = res.bankCharges; localStorage.setItem('bw_admin_bc', JSON.stringify(S.bc)); renderBankCharges(); }
       flash('ok', 'Expense saved (' + money(res.amount) + ').');
     }).catch(function(err){
       if (!navigator.onLine) {
         var q = getQ(); q.push({ fn: 'saveExpense', payload: payload }); setQ(q);
-        $('expDesc').value = ''; $('expAmt').value = ''; $('expNote').value = '';
+        $('expDesc').value = ''; $('expOther').value = ''; $('expAmt').value = ''; $('expNote').value = '';
         flash('warn', 'Saved offline — will upload automatically when back online.');
       } else {
         flash('bad', err.message);
@@ -544,7 +694,6 @@
     }).finally(function(){ $('saveExpBtn').disabled = false; });
   };
 
-  // SAVE PURCHASE
   $('savePurBtn').onclick = function(){
     var items = [];
     $('purItems').querySelectorAll('.item-box').forEach(function(box){
@@ -582,24 +731,31 @@
     }).finally(function(){ $('savePurBtn').disabled = false; });
   };
 
-  // ADD NEW SKU
   $('addSkuBtn').onclick = function(){
+    var grp = ($('skuGroupNew').value || $('skuGroupSelect').value || 'General').trim();
     var it = {
       code: $('skuCode').value.trim(),
       name: $('skuName').value.trim(),
       openingQty: Number($('skuOpen').value) || 0,
-      cost: Number($('skuCost').value) || 0
+      cost: Number($('skuCost').value) || 0,
+      group: grp
     };
     if (!it.code || !it.name) return flash('bad', 'Enter both Item Code and Item Name.');
     $('addSkuBtn').disabled = true;
     api('addStockItem', [S.pin, it]).then(function(res){
       if (!res.ok) throw new Error(res.error || 'Could not add item');
       S.cfg.items = res.items;
+      if (res.stockGroups) S.cfg.stockGroups = res.stockGroups;
+      else {
+        S.cfg.stockGroups = S.cfg.stockGroups || {};
+        S.cfg.stockGroups[res.item.code] = grp;
+      }
       localStorage.setItem('bw_admin_cfg', JSON.stringify(S.cfg));
-      $('skuCode').value = ''; $('skuName').value = ''; $('skuOpen').value = '0'; $('skuCost').value = '';
+      $('skuCode').value = ''; $('skuName').value = ''; $('skuOpen').value = '0'; $('skuCost').value = ''; $('skuGroupNew').value = '';
+      populateGroupSelect();
       renderStock();
       $('purItems').querySelectorAll('.p-code').forEach(function(sel){ var v = sel.value; sel.innerHTML = itemOpts(); sel.value = v; });
-      flash('ok', 'Added ' + res.item.code + ' to Stock.');
+      flash('ok', 'Added ' + res.item.code + ' under group ' + grp + '.');
     }).catch(function(err){ flash('bad', err.message); })
       .finally(function(){ $('addSkuBtn').disabled = false; });
   };
@@ -610,7 +766,9 @@
       if (!res.ok) return;
       if (res.items && S.cfg) {
         S.cfg.items = res.items;
+        if (res.stockGroups) S.cfg.stockGroups = res.stockGroups;
         localStorage.setItem('bw_admin_cfg', JSON.stringify(S.cfg));
+        populateGroupSelect();
         renderStock();
       }
       if (res.pnd) { S.pnd = res.pnd; localStorage.setItem('bw_admin_pnd', JSON.stringify(S.pnd)); renderPnd(); }
