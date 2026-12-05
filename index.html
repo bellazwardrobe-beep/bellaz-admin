@@ -46,7 +46,7 @@
   label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 5px;letter-spacing:.15px}
   label:first-child{margin-top:0}
   input,select{width:100%;min-width:0;height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:15px;transition:border-color .15s ease,box-shadow .15s ease}
-  input[type="date"],input[type="month"]{display:flex;align-items:center}
+  input[type="date"]{display:flex;align-items:center}
   input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(158,79,132,.14)}
 
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -189,23 +189,8 @@
         </div>
         <label>Received In / Charged From</label>
         <div id="pndViaChips" class="chips"></div>
-        <p class="hint">P&amp;D amount received deducts from Pending with Pick &amp; Drop. Bank charges log into Expenses under "Bank Charges" for your month-end total.</p>
+        <p class="hint">P&amp;D amount received deducts from Pending with Pick &amp; Drop. Bank charges log into Expenses under "Bank Charges".</p>
         <button id="savePndBtn" class="btn">Save P&amp;D Payment</button>
-      </div>
-
-      <div class="card">
-        <h2>Monthly Bank Charges Total</h2>
-        <div class="row2" style="align-items:end">
-          <div>
-            <label for="bcMonth">Select Month</label>
-            <input id="bcMonth" type="month">
-          </div>
-          <div class="stat hi">
-            <div class="k">Total Bank Charges</div>
-            <div class="v" id="bcMonthTotal">Rs 0</div>
-          </div>
-        </div>
-        <div id="bcList" style="margin-top:10px"></div>
       </div>
 
       <div class="card">
@@ -330,7 +315,6 @@
     name: sessionStorage.getItem('bw_admin_name') || '',
     cfg: JSON.parse(localStorage.getItem('bw_admin_cfg') || 'null'),
     pnd: JSON.parse(localStorage.getItem('bw_admin_pnd') || 'null'),
-    bc: JSON.parse(localStorage.getItem('bw_admin_bc') || 'null'),
     expVia: 'Cash',
     purVia: 'Bank Transfer',
     pndVia: 'Bank Transfer',
@@ -393,19 +377,6 @@
     }).join('') : '<div class="hint">No Pick &amp; Drop payments logged yet.</div>';
   }
 
-  function renderBankCharges(){
-    var bc = S.bc || { byMonth: {}, entries: [] };
-    var ym = $('bcMonth').value || (S.cfg && S.cfg.today ? S.cfg.today.slice(0,7) : '');
-    if (!$('bcMonth').value && ym) $('bcMonth').value = ym;
-    var tot = (bc.byMonth && bc.byMonth[ym]) || 0;
-    $('bcMonthTotal').textContent = money(tot);
-    var rows = (bc.entries || []).filter(function(e){ return !ym || e.ym === ym; });
-    $('bcList').innerHTML = rows.length ? rows.map(function(e){
-      return '<div class="entry"><div><div class="main">'+esc(e.desc)+'</div><div class="meta">'+esc(e.date)+' · '+esc(e.via)+'</div></div><div class="amt">'+money(e.amt)+'</div></div>';
-    }).join('') : '<div class="hint">No bank charges recorded for '+esc(ym || 'this month')+'.</div>';
-  }
-  $('bcMonth').onchange = renderBankCharges;
-
   function syncOtherExpBox(){
     var v = ($('expCat').value || '').toLowerCase();
     var show = v === 'other' || v === 'others' || v.indexOf('other') === 0;
@@ -448,7 +419,6 @@
     if (!$('pndDate').value) $('pndDate').value = today;
     if (!$('expDate').value) $('expDate').value = today;
     if (!$('purDate').value) $('purDate').value = today;
-    if (!$('bcMonth').value) $('bcMonth').value = today.slice(0,7);
 
     var cats = cfg.expCats || [];
     $('expCat').innerHTML = cats.map(function(c){ return '<option value="'+esc(c)+'">'+esc(c)+'</option>'; }).join('');
@@ -583,7 +553,6 @@
     $('who').textContent = 'Owner: ' + S.name;
     if (S.cfg) applyConfig(S.cfg);
     renderPnd();
-    renderBankCharges();
     renderBadge();
     updateNet();
   }
@@ -597,11 +566,9 @@
       if (!res.ok) throw new Error(res.error || 'Login failed');
       S.pin = pin; S.name = res.name;
       S.pnd = res.pnd || null;
-      S.bc = res.bankCharges || null;
       sessionStorage.setItem('bw_admin_pin', pin);
       sessionStorage.setItem('bw_admin_name', res.name);
       if (S.pnd) localStorage.setItem('bw_admin_pnd', JSON.stringify(S.pnd));
-      if (S.bc) localStorage.setItem('bw_admin_bc', JSON.stringify(S.bc));
       applyConfig(res.config);
       showApp();
     }).catch(function(err){
@@ -647,7 +614,6 @@
       if (!res.ok) throw new Error(res.error || 'Could not save P&D payment');
       $('pndAmt').value = ''; $('pndBankChg').value = ''; $('pndRef').value = '';
       if (res.pnd) { S.pnd = res.pnd; localStorage.setItem('bw_admin_pnd', JSON.stringify(S.pnd)); renderPnd(); }
-      if (res.bankCharges) { S.bc = res.bankCharges; localStorage.setItem('bw_admin_bc', JSON.stringify(S.bc)); renderBankCharges(); }
       var msg = [];
       if (res.amount > 0) msg.push('P&D payment ' + money(res.amount) + ' deducted');
       if (res.bankCharge > 0) msg.push('Bank charge ' + money(res.bankCharge) + ' logged');
@@ -681,7 +647,6 @@
     api('saveExpense', [S.pin, payload]).then(function(res){
       if (!res.ok) throw new Error(res.error || 'Could not save expense');
       $('expDesc').value = ''; $('expOther').value = ''; $('expAmt').value = ''; $('expNote').value = '';
-      if (res.bankCharges) { S.bc = res.bankCharges; localStorage.setItem('bw_admin_bc', JSON.stringify(S.bc)); renderBankCharges(); }
       flash('ok', 'Expense saved (' + money(res.amount) + ').');
     }).catch(function(err){
       if (!navigator.onLine) {
@@ -772,7 +737,6 @@
         renderStock();
       }
       if (res.pnd) { S.pnd = res.pnd; localStorage.setItem('bw_admin_pnd', JSON.stringify(S.pnd)); renderPnd(); }
-      if (res.bankCharges) { S.bc = res.bankCharges; localStorage.setItem('bw_admin_bc', JSON.stringify(S.bc)); renderBankCharges(); }
       $('recExpList').innerHTML = (res.expenses || []).length ? res.expenses.map(function(e){
         return '<div class="entry"><div><div class="main">'+esc(e.desc)+'</div><div class="meta">'+esc(e.date)+' · '+esc(e.cat)+' · '+esc(e.via)+'</div></div><div class="amt">'+money(e.amt)+'</div></div>';
       }).join('') : '<div class="hint">No expenses recorded yet.</div>';
