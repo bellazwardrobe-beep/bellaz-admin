@@ -1,3 +1,3 @@
 window.BELLAZ_CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbxpdhLEt90vijes8BXr2W1nXr17Lqly9WX_h7lT3Y6jaonSSz7oW0EtFkZImcC0JJ4pXQ/exec'
+  API_URL: 'https://script.google.com/macros/s/AKfycbzJy67-6Z503aBTsC5cCojrXmYOL1m9oTLW6CaPkLIlMyMNGLbJWKWI2Xu8u68kBPocGQ/exec'
 };
