@@ -46,18 +46,18 @@
   label{display:block;font-size:12.5px;font-weight:600;color:#4a4a4a;margin:12px 0 5px}
   label:first-child{margin-top:0}
   input,select{width:100%;min-width:0;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:16px}
- input[type="date"] {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  height: 48px;
-  line-height: 48px;
-  padding: 0 12px;
-  text-align: center;
-  -webkit-appearance: none;
-  appearance: none;
-}
+  input[type="date"]{
+    display:block;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    height:48px;
+    line-height:48px;
+    padding:0 12px;
+    text-align:center;
+    -webkit-appearance:none;
+    appearance:none;
+  }
   input:focus,select:focus{outline:2px solid var(--plum);border-color:var(--plum)}
 
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -80,6 +80,7 @@
 
   .item-box{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:#faf7f9}
   .item-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:bold;color:var(--plum);margin-bottom:8px}
+  .item-sub{margin-top:8px;padding-top:8px;border-top:1px dashed #e2d6dd;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:bold;color:#4a2340}
   .del{background:#fde7e5;border:0;color:var(--bad);font-size:12.5px;font-weight:bold;cursor:pointer;padding:4px 10px;border-radius:8px}
 
   .total-bar{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--plum-light);border-radius:10px;margin-top:14px;font-weight:bold;font-size:16px;color:var(--plum)}
@@ -92,7 +93,6 @@
   .stat.hi .k{color:rgba(255,255,255,.82)}
   .stat.hi .v{color:#fff}
 
-  /* ---- colorful stock group & item cards matching Bellaz Orders ---- */
   .gcard, .icard{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:12px 14px;margin-top:10px;box-shadow:var(--shadow);cursor:pointer;border:1px solid #f0e8ee;width:100%;text-align:left}
   .gcard:active, .icard:active{transform:scale(.99)}
   .icard{border-radius:14px;padding:11px 14px;margin-top:8px;cursor:default}
@@ -433,32 +433,33 @@
   }
 
   function applyConfig(cfg){
-    S.cfg = cfg;
-    localStorage.setItem('bw_admin_cfg', JSON.stringify(cfg));
-    var today = cfg.today || new Date().toISOString().slice(0,10);
+    S.cfg = cfg || {};
+    localStorage.setItem('bw_admin_cfg', JSON.stringify(S.cfg));
+    var today = S.cfg.today || new Date().toISOString().slice(0,10);
     if (!$('pndDate').value) $('pndDate').value = today;
     if (!$('expDate').value) $('expDate').value = today;
     if (!$('purDate').value) $('purDate').value = today;
 
-    var cats = cfg.expCats || [];
+    var cats = S.cfg.expCats || [];
     $('expCat').innerHTML = cats.map(function(c){ return '<option value="'+esc(c)+'">'+esc(c)+'</option>'; }).join('');
     syncOtherExpBox();
 
-    var pndVia = cfg.pndVia || ['Bank Transfer', 'Fonepay'];
+    var pndVia = S.cfg.pndVia || ['Bank Transfer', 'Fonepay'];
     if (pndVia.indexOf(S.pndVia) < 0) S.pndVia = pndVia[0] || 'Bank Transfer';
     renderChips('pndViaChips', pndVia, S.pndVia, function(v){ S.pndVia = v; });
 
-    var expVia = cfg.expVia || ['Cash', 'Fonepay', 'Bank Transfer'];
+    var expVia = S.cfg.expVia || ['Cash', 'Fonepay', 'Bank Transfer'];
     if (expVia.indexOf(S.expVia) < 0) S.expVia = expVia[0] || 'Cash';
     renderChips('expViaChips', expVia, S.expVia, function(v){ S.expVia = v; });
 
-    var purVia = cfg.purVia || ['Bank Transfer', 'Fonepay', 'Cash', 'Unpaid'];
+    var purVia = S.cfg.purVia || ['Bank Transfer', 'Fonepay', 'Cash', 'Unpaid'];
     if (purVia.indexOf(S.purVia) < 0) S.purVia = purVia[0] || 'Bank Transfer';
     renderChips('purViaChips', purVia, S.purVia, function(v){ S.purVia = v; });
 
     populateGroupSelect();
     renderStock();
     if (!$('purItems').children.length) addPurRow();
+    else calcPurTotal();
   }
 
   function itemOpts(){
@@ -466,6 +467,14 @@
     return '<option value="">-- Choose item --</option>' + items.map(function(i){
       return '<option value="'+esc(i.code)+'">'+esc(i.code)+' — '+esc(i.name)+' (Bal: '+i.bal+')</option>';
     }).join('');
+  }
+
+  function updatePurRowSub(box){
+    var qty = Number(box.querySelector('.p-qty').value) || 0;
+    var rate = Number(box.querySelector('.p-rate').value) || 0;
+    var sub = qty * rate;
+    box.querySelector('.p-sub').textContent = qty + ' × ' + rate.toLocaleString('en-IN') + ' = ' + money(sub);
+    return sub;
   }
 
   function addPurRow(){
@@ -477,13 +486,16 @@
       '<div class="row3">' +
         '<div><label>Item</label><select class="p-code">'+itemOpts()+'</select></div>' +
         '<div><label>Qty</label><input class="p-qty" type="number" inputmode="numeric" min="1" placeholder="1"></div>' +
-        '<div><label>Total (Rs)</label><input class="p-amt" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>' +
-      '</div>';
+        '<div><label>Rate (Rs)</label><input class="p-rate" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>' +
+      '</div>' +
+      '<div class="item-sub"><span>Item Subtotal</span><span class="p-sub">0 × 0 = Rs 0</span></div>';
     box.querySelector('.del').onclick = function(){
       if ($('purItems').children.length > 1) { box.remove(); renumberPur(); calcPurTotal(); }
     };
-    box.querySelector('.p-amt').oninput = calcPurTotal;
+    box.querySelector('.p-qty').oninput = calcPurTotal;
+    box.querySelector('.p-rate').oninput = calcPurTotal;
     $('purItems').appendChild(box);
+    calcPurTotal();
   }
   function renumberPur(){
     Array.from($('purItems').children).forEach(function(el, idx){
@@ -492,8 +504,11 @@
   }
   function calcPurTotal(){
     var sum = 0;
-    $('purItems').querySelectorAll('.p-amt').forEach(function(el){ sum += Number(el.value) || 0; });
+    $('purItems').querySelectorAll('.item-box').forEach(function(box){
+      sum += updatePurRowSub(box);
+    });
     $('purTotal').textContent = money(sum);
+    return sum;
   }
   $('addPurItemBtn').onclick = addPurRow;
 
@@ -576,10 +591,11 @@
     $('qBadge').classList.toggle('hide', !q.length);
     $('qCard').classList.toggle('hide', !q.length);
     $('qList').innerHTML = q.map(function(x){
+      var d = x.data || x.payload || {};
       var label = x.fn === 'savePndPayment'
-        ? ('P&D: ' + money(x.payload.amount) + (x.payload.bankCharge ? ' + Bank Chg ' + money(x.payload.bankCharge) : ''))
-        : (x.fn === 'saveExpense' ? ('Expense: ' + x.payload.description + ' (' + money(x.payload.amount) + ')') : ('Purchase: ' + (x.payload.supplier || 'Bill') + ' (' + x.payload.items.length + ' items)'));
-      return '<div class="entry"><div><div class="main">'+esc(label)+'</div><div class="meta">'+esc(x.payload.date)+'</div></div><span class="pill off">Queued</span></div>';
+        ? ('P&D: ' + money(d.amount) + (d.bankCharge ? ' + Bank Chg ' + money(d.bankCharge) : ''))
+        : (x.fn === 'saveExpense' ? ('Expense: ' + (d.description || '') + ' (' + money(d.amount) + ')') : ('Purchase: ' + (d.supplier || 'Bill') + ' (' + ((d.items && d.items.length) || 0) + ' items)'));
+      return '<div class="entry"><div><div class="main">'+esc(label)+'</div><div class="meta">'+esc(d.date || '')+'</div></div><span class="pill off">Queued</span></div>';
     }).join('');
   }
 
@@ -587,7 +603,7 @@
     $('loginView').classList.add('hide');
     $('appView').classList.remove('hide');
     $('who').textContent = 'Owner: ' + S.name;
-    if (S.cfg) applyConfig(S.cfg);
+    applyConfig(S.cfg || {});
     renderPnd();
     renderBadge();
     updateNet();
@@ -656,7 +672,7 @@
       flash('ok', msg.join(' · ') + '.');
     }).catch(function(err){
       if (!navigator.onLine) {
-        var q = getQ(); q.push({ fn: 'savePndPayment', payload: payload }); setQ(q);
+        var q = getQ(); q.push({ id: uid(), fn: 'savePndPayment', data: payload, payload: payload }); setQ(q);
         $('pndAmt').value = ''; $('pndBankChg').value = ''; $('pndRef').value = '';
         flash('warn', 'Saved offline — will upload automatically when back online.');
       } else {
@@ -686,7 +702,7 @@
       flash('ok', 'Expense saved (' + money(res.amount) + ').');
     }).catch(function(err){
       if (!navigator.onLine) {
-        var q = getQ(); q.push({ fn: 'saveExpense', payload: payload }); setQ(q);
+        var q = getQ(); q.push({ id: uid(), fn: 'saveExpense', data: payload, payload: payload }); setQ(q);
         $('expDesc').value = ''; $('expOther').value = ''; $('expAmt').value = ''; $('expNote').value = '';
         flash('warn', 'Saved offline — will upload automatically when back online.');
       } else {
@@ -697,13 +713,20 @@
 
   $('savePurBtn').onclick = function(){
     var items = [];
-    $('purItems').querySelectorAll('.item-box').forEach(function(box){
+    var badMsg = '';
+    $('purItems').querySelectorAll('.item-box').forEach(function(box, idx){
+      if (badMsg) return;
       var code = box.querySelector('.p-code').value;
       var qty = Number(box.querySelector('.p-qty').value);
-      var amt = Number(box.querySelector('.p-amt').value);
-      if (code || qty || amt) items.push({ code: code, qty: qty, amount: amt });
+      var rate = Number(box.querySelector('.p-rate').value);
+      if (!code && !qty && !rate) return;
+      if (!code) { badMsg = 'Item #' + (idx + 1) + ': choose an item.'; return; }
+      if (!(qty > 0) || Math.floor(qty) !== qty) { badMsg = 'Item #' + (idx + 1) + ': enter a valid whole-number Qty.'; return; }
+      if (!(rate >= 0)) { badMsg = 'Item #' + (idx + 1) + ': enter a valid Rate (Rs).'; return; }
+      items.push({ code: code, qty: qty, rate: rate, amount: Math.round(qty * rate * 100) / 100 });
     });
-    if (!items.length) return flash('bad', 'Add at least one purchased item.');
+    if (badMsg) return flash('bad', badMsg);
+    if (!items.length) return flash('bad', 'Add at least one purchased item with Qty and Rate.');
     var payload = {
       requestId: uid(),
       date: $('purDate').value,
@@ -722,7 +745,7 @@
       loadRecent();
     }).catch(function(err){
       if (!navigator.onLine) {
-        var q = getQ(); q.push({ fn: 'savePurchase', payload: payload }); setQ(q);
+        var q = getQ(); q.push({ id: uid(), fn: 'savePurchase', data: payload, payload: payload }); setQ(q);
         $('purBill').value = ''; $('purSup').value = ''; $('purNote').value = '';
         $('purItems').innerHTML = ''; addPurRow(); calcPurTotal();
         flash('warn', 'Saved offline — will upload automatically when back online.');
@@ -749,14 +772,14 @@
       if (res.stockGroups) S.cfg.stockGroups = res.stockGroups;
       else {
         S.cfg.stockGroups = S.cfg.stockGroups || {};
-        S.cfg.stockGroups[res.item.code] = grp;
+        if (res.item && res.item.code) S.cfg.stockGroups[res.item.code] = grp;
       }
       localStorage.setItem('bw_admin_cfg', JSON.stringify(S.cfg));
       $('skuCode').value = ''; $('skuName').value = ''; $('skuOpen').value = '0'; $('skuCost').value = ''; $('skuGroupNew').value = '';
       populateGroupSelect();
       renderStock();
       $('purItems').querySelectorAll('.p-code').forEach(function(sel){ var v = sel.value; sel.innerHTML = itemOpts(); sel.value = v; });
-      flash('ok', 'Added ' + res.item.code + ' under group ' + grp + '.');
+      flash('ok', 'Added ' + (res.item ? res.item.code : it.code) + ' under group ' + grp + '.');
     }).catch(function(err){ flash('bad', err.message); })
       .finally(function(){ $('addSkuBtn').disabled = false; });
   };
@@ -791,7 +814,10 @@
     api('syncBatch', [S.pin, q]).then(function(res){
       if (!res.ok) return;
       var rem = [];
-      (res.results || []).forEach(function(r, idx){ if (!r.ok) rem.push(q[idx]); });
+      (res.results || []).forEach(function(r, idx){
+        var itemOk = r && (r.ok === true || (r.r && r.r.ok === true));
+        if (!itemOk) rem.push(q[idx]);
+      });
       setQ(rem);
       if (!silent) flash(rem.length ? 'warn' : 'ok', rem.length ? (rem.length + ' item(s) still failed.') : 'All queued entries uploaded!');
       loadRecent();
