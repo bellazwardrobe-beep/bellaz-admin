@@ -227,19 +227,26 @@
 <script>
 (function(){
   var TINTS = [['#F3E3EE', '#5B2A4E'], ['#DFF1EE', '#17695F'], ['#FCEBD0', '#9A5B00'], ['#E1EAFB', '#2C4F9E'], ['#FBE1E6', '#B03055'], ['#E6F2DC', '#3F7A1E']];
+  function safeJsonParse(key, fallback){
+    try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+    catch (e) { return fallback; }
+  }
+  function safeJsonSave(key, val){
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
   var S = {
     pin: sessionStorage.getItem('bw_admin_pin') || '',
     name: sessionStorage.getItem('bw_admin_name') || '',
-    cfg: JSON.parse(localStorage.getItem('bw_admin_cfg') || 'null'),
-    pnd: JSON.parse(localStorage.getItem('bw_admin_pnd') || 'null'),
+    cfg: safeJsonParse('bw_admin_cfg', null),
+    pnd: safeJsonParse('bw_admin_pnd', null),
     expVia: 'Cash', purVia: 'Bank Transfer', pndVia: 'Bank Transfer', activeGroup: '', flushing: false
   };
   var $ = function(id){ return document.getElementById(id); };
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
   function money(n){ return 'Rs ' + (Number(n)||0).toLocaleString('en-IN'); }
   function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
-  function getQ(){ return JSON.parse(localStorage.getItem('bw_admin_q') || '[]'); }
-  function setQ(q){ localStorage.setItem('bw_admin_q', JSON.stringify(q)); renderBadge(); }
+  function getQ(){ var q = safeJsonParse('bw_admin_q', []); return Array.isArray(q) ? q : []; }
+  function setQ(q){ safeJsonSave('bw_admin_q', q); renderBadge(); }
   function flash(type, text){ $('flash').innerHTML = text ? '<div class="msg '+type+'">'+esc(text)+'</div>' : ''; if (text) window.scrollTo({top:0,behavior:'smooth'}); }
 
   function api(fn, args){
@@ -302,7 +309,7 @@
 
   function applyConfig(cfg){
     S.cfg = cfg || {};
-    localStorage.setItem('bw_admin_cfg', JSON.stringify(S.cfg));
+    safeJsonSave('bw_admin_cfg', S.cfg);
     var today = S.cfg.today || new Date().toISOString().slice(0,10);
     if (!$('pndDate').value) $('pndDate').value = today;
     if (!$('expDate').value) $('expDate').value = today;
@@ -457,7 +464,7 @@
       if (!res.ok) throw new Error(res.error || 'Login failed');
       S.pin = pin; S.name = res.name; S.pnd = res.pnd || null;
       sessionStorage.setItem('bw_admin_pin', pin); sessionStorage.setItem('bw_admin_name', res.name);
-      if (S.pnd) localStorage.setItem('bw_admin_pnd', JSON.stringify(S.pnd));
+      if (S.pnd) safeJsonSave('bw_admin_pnd', S.pnd);
       applyConfig(res.config); showApp(); loadRecent();
     }).catch(function(err){ $('loginMsg').innerHTML = '<div class="msg bad">'+esc(err.message)+'</div>'; }).finally(function(){ $('loginBtn').disabled = false; });
   };
@@ -482,7 +489,7 @@
     api('savePndPayment', [S.pin, payload]).then(function(res){
       if (!res.ok) throw new Error(res.error || 'Could not save P&D payment');
       $('pndAmt').value = ''; $('pndBankChg').value = ''; $('pndRef').value = '';
-      if (res.pnd) { S.pnd = res.pnd; localStorage.setItem('bw_admin_pnd', JSON.stringify(S.pnd)); renderPnd(); }
+      if (res.pnd) { S.pnd = res.pnd; safeJsonSave('bw_admin_pnd', S.pnd); renderPnd(); }
       var msg = []; if (res.amount > 0) msg.push('P&D payment ' + money(res.amount) + ' deducted'); if (res.bankCharge > 0) msg.push('Bank charge ' + money(res.bankCharge) + ' logged');
       flash('ok', msg.join(' · ') + '.');
     }).catch(function(err){
@@ -555,7 +562,7 @@
       S.cfg.items = res.items;
       if (res.stockGroups) S.cfg.stockGroups = res.stockGroups;
       else { S.cfg.stockGroups = S.cfg.stockGroups || {}; if (res.item && res.item.code) S.cfg.stockGroups[res.item.code] = grp; }
-      localStorage.setItem('bw_admin_cfg', JSON.stringify(S.cfg));
+      safeJsonSave('bw_admin_cfg', S.cfg);
       $('skuCode').value = ''; $('skuName').value = ''; $('skuOpen').value = '0'; $('skuCost').value = ''; $('skuGroupNew').value = '';
       populateGroupSelect(); renderStock(); $('purItems').querySelectorAll('.item-box').forEach(refreshPurPicker);
       flash('ok', 'Added ' + (res.item ? res.item.code : it.code) + ' under group ' + grp + '.');
@@ -569,10 +576,10 @@
       if (res.items && S.cfg) {
         S.cfg.items = res.items;
         if (res.stockGroups) S.cfg.stockGroups = res.stockGroups;
-        localStorage.setItem('bw_admin_cfg', JSON.stringify(S.cfg));
+        safeJsonSave('bw_admin_cfg', S.cfg);
         populateGroupSelect(); renderStock(); $('purItems').querySelectorAll('.item-box').forEach(refreshPurPicker);
       }
-      if (res.pnd) { S.pnd = res.pnd; localStorage.setItem('bw_admin_pnd', JSON.stringify(S.pnd)); renderPnd(); }
+      if (res.pnd) { S.pnd = res.pnd; safeJsonSave('bw_admin_pnd', S.pnd); renderPnd(); }
       $('recExpList').innerHTML = (res.expenses || []).length ? res.expenses.map(function(e){
         return '<div class="entry"><div><div class="main">'+esc(e.desc)+'</div><div class="meta">'+esc(e.date)+' · '+esc(e.cat)+' · '+esc(e.via)+'</div></div><div class="amt">'+money(e.amt)+'</div></div>';
       }).join('') : '<div class="hint">No expenses recorded yet.</div>';
