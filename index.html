@@ -497,7 +497,10 @@
   $('saveExpBtn').onclick = function(){
     var otherReason = $('expOther').value.trim(), baseDesc = $('expDesc').value.trim();
     var desc = (!baseDesc && otherReason) ? otherReason : (otherReason ? (otherReason + ' — ' + baseDesc) : baseDesc);
-    var payload = { requestId: uid(), date: $('expDate').value, category: $('expCat').value, description: desc, amount: Number($('expAmt').value), paidVia: S.expVia, note: $('expNote').value.trim() };
+    var catVal = $('expCat').value || 'Other Expenses';
+    var noteVal = $('expNote').value.trim();
+    if (otherReason && !noteVal) noteVal = 'Reason: ' + otherReason;
+    var payload = { requestId: uid(), date: $('expDate').value, category: catVal, description: desc, amount: Number($('expAmt').value), paidVia: S.expVia, note: noteVal };
     if (!payload.description || !(payload.amount > 0)) return flash('bad', 'Enter description/reason and valid amount.');
     $('saveExpBtn').disabled = true;
     api('saveExpense', [S.pin, payload]).then(function(res){
@@ -586,7 +589,10 @@
     if (!q.length || !S.pin || !navigator.onLine) return;
     S.flushing = true;
     api('syncBatch', [S.pin, q]).then(function(res){
-      if (!res.ok) return;
+      if (!res || !res.ok) {
+        if (!silent) flash('bad', (res && res.error) || 'Could not upload queued entries.');
+        return;
+      }
       var rem = [];
       (res.results || []).forEach(function(r, idx){
         var itemOk = r && (r.ok === true || (r.r && r.r.ok === true));
@@ -595,7 +601,9 @@
       setQ(rem);
       if (!silent) flash(rem.length ? 'warn' : 'ok', rem.length ? (rem.length + ' item(s) still failed.') : 'All queued entries uploaded!');
       loadRecent();
-    }).catch(function(){}).finally(function(){ S.flushing = false; });
+    }).catch(function(err){
+      if (!silent) flash('warn', (err && err.message) || 'Upload interrupted — queued entries remain saved on this phone.');
+    }).finally(function(){ S.flushing = false; });
   }
   $('syncBtn').onclick = function(){ flushQueue(false); };
 
