@@ -94,7 +94,7 @@
   <div class="logo">
     <img src="icon-192.png" alt="Bellaz Admin">
     <h1>Bellaz Admin</h1>
-    <p>Owner-only P&amp;D settlement, bank charges, expenses &amp; stock</p>
+    <p>Owner-only P&amp;D &amp; Fonepay settlement, expenses &amp; stock</p>
   </div>
   <div id="loginMsg"></div>
   <div class="card" style="text-align:left">
@@ -141,6 +141,30 @@
         <button id="savePndBtn" class="btn">Save P&amp;D Payment</button>
       </div>
       <div class="card"><h2>Recent P&amp;D Payments Received</h2><div id="pndLogList"></div></div>
+
+      <div class="card">
+        <h2>Fonepay → Bank Balance <button id="refFpBtn" class="btn sec sm" type="button">Refresh</button></h2>
+        <div class="stat-grid">
+          <div class="stat hi"><div class="k">Pending in Fonepay</div><div class="v" id="fpPending">Rs 0</div></div>
+          <div class="stat"><div class="k">Settled to Bank</div><div class="v" id="fpSettled">Rs 0</div></div>
+          <div class="stat"><div class="k">Net Fonepay Expected</div><div class="v" id="fpNet">Rs 0</div></div>
+          <div class="stat"><div class="k">Fonepay Refunds</div><div class="v" id="fpRefunds">Rs 0</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Record Fonepay Bank Settlement (0% Fee)</h2>
+        <div class="row2">
+          <div><label for="fpDate">Bank Credit Date</label><input id="fpDate" type="date"></div>
+          <div><label for="fpAmt">Amount Settled to Bank (Rs)</label><input id="fpAmt" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 12500"></div>
+        </div>
+        <div class="row2">
+          <div><label for="fpRef">Fonepay Batch / Ref ID</label><input id="fpRef" placeholder="e.g. FP-SET-8841"></div>
+          <div><label>Settled Into</label><div id="fpViaChips" class="chips"></div></div>
+        </div>
+        <p class="hint">Reconciles same-day or next-day Fonepay bank deposits against Fonepay sales and advance payments.</p>
+        <button id="saveFpBtn" class="btn">Save Fonepay Settlement</button>
+      </div>
+      <div class="card"><h2>Recent Fonepay Bank Settlements</h2><div id="fpLogList"></div></div>
     </section>
 
     <section id="tabExp" class="hide">
@@ -239,7 +263,9 @@
     name: sessionStorage.getItem('bw_admin_name') || '',
     cfg: safeJsonParse('bw_admin_cfg', null),
     pnd: safeJsonParse('bw_admin_pnd', null),
-    expVia: 'Cash', purVia: 'Bank Transfer', pndVia: 'Bank Transfer', activeGroup: '', flushing: false
+    fp: safeJsonParse('bw_admin_fp', null),
+    expVia: 'Cash', purVia: 'Bank Transfer', pndVia: 'Bank Transfer', fpVia: 'Bank Transfer',
+    activeGroup: '', flushing: false
   };
   var $ = function(id){ return document.getElementById(id); };
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
@@ -284,6 +310,18 @@
     }).join('') : '<div class="hint">No Pick &amp; Drop payments logged yet.</div>';
   }
 
+  function renderFonepay(){
+    var f = S.fp || {};
+    $('fpPending').textContent = money(f.pending || 0);
+    $('fpSettled').textContent = money(f.settled || 0);
+    $('fpNet').textContent = money(f.netExpected || 0);
+    $('fpRefunds').textContent = money(f.refunds || 0);
+    var logs = f.logs || [];
+    $('fpLogList').innerHTML = logs.length ? logs.map(function(x){
+      return '<div class="entry"><div><div class="main">'+esc(x.via)+(x.ref?' · '+esc(x.ref):'')+'</div><div class="meta">'+esc(x.date)+(x.by?' · '+esc(x.by):'')+'</div></div><div class="amt">'+money(x.amt)+'</div></div>';
+    }).join('') : '<div class="hint">No Fonepay bank settlements logged yet.</div>';
+  }
+
   function syncOtherExpBox(){
     var v = ($('expCat').value || '').toLowerCase();
     $('expOtherBox').classList.toggle('hide', !(v === 'other' || v === 'others' || v.indexOf('other') === 0));
@@ -312,6 +350,7 @@
     safeJsonSave('bw_admin_cfg', S.cfg);
     var today = S.cfg.today || new Date().toISOString().slice(0,10);
     if (!$('pndDate').value) $('pndDate').value = today;
+    if (!$('fpDate').value) $('fpDate').value = today;
     if (!$('expDate').value) $('expDate').value = today;
     if (!$('purDate').value) $('purDate').value = today;
     var cats = S.cfg.expCats || [];
@@ -320,6 +359,7 @@
     var pndVia = S.cfg.pndVia || ['Bank Transfer', 'Fonepay'];
     if (pndVia.indexOf(S.pndVia) < 0) S.pndVia = pndVia[0] || 'Bank Transfer';
     renderChips('pndViaChips', pndVia, S.pndVia, function(v){ S.pndVia = v; });
+    renderChips('fpViaChips', ['Bank Transfer'], S.fpVia, function(v){ S.fpVia = v; });
     var expVia = S.cfg.expVia || ['Cash', 'Fonepay', 'Bank Transfer'];
     if (expVia.indexOf(S.expVia) < 0) S.expVia = expVia[0] || 'Cash';
     renderChips('expViaChips', expVia, S.expVia, function(v){ S.expVia = v; });
@@ -446,7 +486,13 @@
     $('qBadge').textContent = q.length; $('qBadge').classList.toggle('hide', !q.length); $('qCard').classList.toggle('hide', !q.length);
     $('qList').innerHTML = q.map(function(x){
       var d = x.data || x.payload || {};
-      var label = x.fn === 'savePndPayment' ? ('P&D: ' + money(d.amount) + (d.bankCharge ? ' + Bank Chg ' + money(d.bankCharge) : '')) : (x.fn === 'saveExpense' ? ('Expense: ' + (d.description || '') + ' (' + money(d.amount) + ')') : ('Purchase: ' + (d.supplier || 'Bill') + ' (' + ((d.items && d.items.length) || 0) + ' items)'));
+      var label = x.fn === 'savePndPayment'
+        ? ('P&D: ' + money(d.amount) + (d.bankCharge ? ' + Bank Chg ' + money(d.bankCharge) : ''))
+        : (x.fn === 'saveFonepaySettlement'
+          ? ('Fonepay → Bank: ' + money(d.amount) + (d.ref ? ' (' + d.ref + ')' : ''))
+          : (x.fn === 'saveExpense'
+            ? ('Expense: ' + (d.description || '') + ' (' + money(d.amount) + ')')
+            : ('Purchase: ' + (d.supplier || 'Bill') + ' (' + ((d.items && d.items.length) || 0) + ' items)')));
       return '<div class="entry"><div><div class="main">'+esc(label)+'</div><div class="meta">'+esc(d.date || '')+'</div></div><span class="pill off">Queued</span></div>';
     }).join('');
   }
@@ -454,7 +500,7 @@
   function showApp(){
     $('loginView').classList.add('hide'); $('appView').classList.remove('hide');
     $('who').textContent = 'Owner: ' + S.name;
-    applyConfig(S.cfg || {}); renderPnd(); renderBadge(); updateNet();
+    applyConfig(S.cfg || {}); renderPnd(); renderFonepay(); renderBadge(); updateNet();
   }
 
   $('loginBtn').onclick = function(){
@@ -462,9 +508,10 @@
     $('loginBtn').disabled = true; $('loginMsg').innerHTML = '';
     api('adminLogin', [pin]).then(function(res){
       if (!res.ok) throw new Error(res.error || 'Login failed');
-      S.pin = pin; S.name = res.name; S.pnd = res.pnd || null;
+      S.pin = pin; S.name = res.name; S.pnd = res.pnd || null; S.fp = res.fonepay || null;
       sessionStorage.setItem('bw_admin_pin', pin); sessionStorage.setItem('bw_admin_name', res.name);
       if (S.pnd) safeJsonSave('bw_admin_pnd', S.pnd);
+      if (S.fp) safeJsonSave('bw_admin_fp', S.fp);
       applyConfig(res.config); showApp(); loadRecent();
     }).catch(function(err){ $('loginMsg').innerHTML = '<div class="msg bad">'+esc(err.message)+'</div>'; }).finally(function(){ $('loginBtn').disabled = false; });
   };
@@ -499,6 +546,24 @@
         flash('warn', 'Saved offline — will upload automatically when back online.');
       } else flash('bad', err.message);
     }).finally(function(){ $('savePndBtn').disabled = false; });
+  };
+
+  $('saveFpBtn').onclick = function(){
+    var payload = { requestId: uid(), date: $('fpDate').value, amount: Number($('fpAmt').value) || 0, receivedIn: S.fpVia, ref: $('fpRef').value.trim() };
+    if (!(payload.amount > 0)) return flash('bad', 'Enter the Fonepay amount settled to your bank.');
+    $('saveFpBtn').disabled = true;
+    api('saveFonepaySettlement', [S.pin, payload]).then(function(res){
+      if (!res.ok) throw new Error(res.error || 'Could not save Fonepay settlement');
+      $('fpAmt').value = ''; $('fpRef').value = '';
+      if (res.fonepay) { S.fp = res.fonepay; safeJsonSave('bw_admin_fp', S.fp); renderFonepay(); }
+      flash('ok', 'Fonepay settlement of ' + money(res.amount) + ' reconciled to bank.');
+    }).catch(function(err){
+      if (!navigator.onLine) {
+        var q = getQ(); q.push({ id: uid(), fn: 'saveFonepaySettlement', data: payload, payload: payload }); setQ(q);
+        $('fpAmt').value = ''; $('fpRef').value = '';
+        flash('warn', 'Saved offline — will upload automatically when back online.');
+      } else flash('bad', err.message);
+    }).finally(function(){ $('saveFpBtn').disabled = false; });
   };
 
   $('saveExpBtn').onclick = function(){
@@ -580,6 +645,7 @@
         populateGroupSelect(); renderStock(); $('purItems').querySelectorAll('.item-box').forEach(refreshPurPicker);
       }
       if (res.pnd) { S.pnd = res.pnd; safeJsonSave('bw_admin_pnd', S.pnd); renderPnd(); }
+      if (res.fonepay) { S.fp = res.fonepay; safeJsonSave('bw_admin_fp', S.fp); renderFonepay(); }
       $('recExpList').innerHTML = (res.expenses || []).length ? res.expenses.map(function(e){
         return '<div class="entry"><div><div class="main">'+esc(e.desc)+'</div><div class="meta">'+esc(e.date)+' · '+esc(e.cat)+' · '+esc(e.via)+'</div></div><div class="amt">'+money(e.amt)+'</div></div>';
       }).join('') : '<div class="hint">No expenses recorded yet.</div>';
@@ -588,7 +654,7 @@
       }).join('') : '<div class="hint">No purchases recorded yet.</div>';
     }).catch(function(){});
   }
-  $('refPndBtn').onclick = loadRecent; $('refStkBtn').onclick = loadRecent; $('refRecBtn').onclick = loadRecent;
+  $('refPndBtn').onclick = loadRecent; $('refFpBtn').onclick = loadRecent; $('refStkBtn').onclick = loadRecent; $('refRecBtn').onclick = loadRecent;
 
   function flushQueue(silent){
     if (S.flushing) return;
